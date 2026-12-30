@@ -1,0 +1,42 @@
+import type { NextConfig } from "next";
+import { enTetesSecurite } from "./src/lib/securite/en-tetes";
+
+const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL
+  ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL)
+  : undefined;
+const supabaseLocal = supabase !== undefined && ["127.0.0.1", "localhost"].includes(supabase.hostname);
+
+const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  // Pas de `cacheComponents` : les pages publiques utilisent l'ISR classique,
+  // invalidée par revalidatePath('/', 'layout') (règles d'accès, section 6).
+  turbopack: {
+    rules: {
+      "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },
+    },
+  },
+  images: {
+    // 10 minutes : une photo retirée ne doit pas rester en ligne plus longtemps.
+    minimumCacheTTL: 600,
+    // Seuls les fichiers du bucket `publics` de notre projet Supabase sont acceptés.
+    remotePatterns: supabase
+      ? [new URL("/storage/v1/object/public/publics/**", supabase)]
+      : [],
+    // Uniquement avec Supabase en local, dont l'adresse est 127.0.0.1.
+    dangerouslyAllowLocalIP: supabaseLocal,
+  },
+  async headers() {
+    return [
+      {
+        source: "/(.*)",
+        headers: enTetesSecurite({
+          origineSupabase: supabase?.origin,
+          dev: process.env.NODE_ENV === "development",
+          https: process.env.VERCEL === "1",
+        }),
+      },
+    ];
+  },
+};
+
+export default nextConfig;
