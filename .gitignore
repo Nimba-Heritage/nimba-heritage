@@ -1,0 +1,30 @@
+# Dépendances
+node_modules/
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Tests
+coverage/
+
+# Secrets : seul .env.example est versionné
+.env*
+!.env.example
+
+# Supabase (fichiers locaux)
+supabase/.branches/
+supabase/.temp/
+
+# Vercel
+.vercel/
+
+# Documents sources : gardés sur l'ordinateur, le dépôt est public
+docs/sources/
+
+# Divers
+.DS_Store
+*.log
+*.pem
