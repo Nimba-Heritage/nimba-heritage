@@ -3,4 +3,36 @@
 Plateforme numérique du patrimoine culturel guinéen « hors les murs » :
 sites et monuments hors de Conakry, musées régionaux, patrimoine immatériel.
 
-La version 1 est en cours de construction sur la branche `v1`.
+> Version 1 en construction. Ce README est complété à chaque phase.
+
+## Prérequis
+
+- Node.js 24 (`nvm use` lit `.nvmrc`)
+
+## Installation
+
+```bash
+npm ci
+cp .env.example .env.local   # puis remplir les valeurs
+npm run dev                  # http://localhost:3000
+```
+
+## Scripts
+
+| Commande | Rôle |
+|---|---|
+| `npm run dev` | Serveur de développement |
+| `npm run build` puis `npm start` | Version de production |
+| `npm run lint` | Règles de qualité du code |
+| `npm run typecheck` | Vérification des types |
+| `npm test` | Tests unitaires |
+| `npm run logos` | Régénère les images du logo (demande le logo d'origine dans `docs/sources/`) |
+
+## Structure
+
+| Dossier | Contenu |
+|---|---|
+| `src/app/` | Pages |
+| `src/composants/` | Composants partagés |
+| `src/lib/` | Logique serveur et sécurité |
+| `src/textes/` | Textes de l'interface |
