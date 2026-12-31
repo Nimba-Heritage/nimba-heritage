@@ -144,6 +144,27 @@ test("le contributeur crée une fiche, une photo et un enregistrement", async ()
   await expect(page.getByText("Contribution enregistrée.")).toBeVisible();
 });
 
+test("photo de téléphone : HEIC expliqué, photo verticale bien orientée", async () => {
+  await page.locator("#photo-fichier").setInputFiles({ name: "IMG_1.heic", mimeType: "image/heic", buffer: fichiers.heic });
+  await page.locator("#photo-alt").fill("Photo verticale");
+  await page.getByRole("button", { name: "Envoyer la photo" }).click();
+  await expect(page.getByText(/Format refusé.*JPEG/)).toBeVisible();
+
+  // Un téléphone enregistre l'image couchée, avec une consigne de rotation (orientation 6).
+  const couchee = await sharp({ create: { width: 80, height: 40, channels: 3, background: "blue" } })
+    .jpeg().withMetadata({ orientation: 6 }).toBuffer();
+  await page.locator("#photo-fichier").setInputFiles({ name: "verticale.jpg", mimeType: "image/jpeg", buffer: couchee });
+  await page.getByRole("button", { name: "Envoyer la photo" }).click();
+  await expect(page.getByText("Photo ajoutée.")).toBeVisible();
+  const [id, chemin] = sql(`select id, chemin_brouillon from public.medias where oeuvre_id = '${fiche}' and texte_alt = 'Photo verticale'`).split("|");
+  const { data } = await admin().storage.from("brouillons").download(chemin!);
+  const { width, height } = await sharp(Buffer.from(await data!.arrayBuffer())).metadata();
+  expect([width, height]).toEqual([40, 80]);
+  await admin().storage.from("brouillons").remove([chemin!]);
+  sql(`delete from public.medias where id = '${id}'`);
+  await page.reload();
+});
+
 test("les fichiers interdits sont refusés et la quarantaine est vidée", async () => {
   await page.locator("#audio-fichier").setInputFiles({ name: "video.m4a", mimeType: "audio/mp4", buffer: fichiers.video });
   await page.locator("#audio-legende").fill("Vidéo déguisée");
@@ -196,6 +217,10 @@ test("le contributeur complète la fiche mais ne peut pas la publier", async () 
   await preuve.getByRole("button", { name: "Enregistrer l’autorisation" }).click();
   await expect(page.getByText("La fiche est complète. Un administrateur peut la publier.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Publier" })).toHaveCount(0);
+
+  const menu = page.getByRole("navigation", { name: "Administration" });
+  await expect(menu.getByRole("link", { name: "Fiches" })).toBeVisible();
+  for (const nom of ["Équipe", "Journal"]) await expect(menu.getByRole("link", { name: nom })).toHaveCount(0);
 
   for (const adresse of ["/admin/equipe", "/admin/journal", "/admin/lieux/musees"]) {
     await page.goto(adresse);
@@ -367,6 +392,8 @@ test("un compte banni ne se connecte plus", async () => {
 
   await pageAdmin.goto("/admin/journal");
   await expect(pageAdmin.getByRole("listitem").filter({ hasText: "Bannissement" }).first()).toContainText("Admin Test");
+  await pageAdmin.goto("/admin/journal?action=publication");
+  await expect(pageAdmin.getByRole("listitem").filter({ hasText: "Publication" }).first()).toContainText("Admin Test");
 });
 
 test("aucune violation de la CSP pendant tout le parcours", () => expect(violationsCsp).toEqual([]));
