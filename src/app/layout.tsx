@@ -1,7 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Source_Sans_3 } from "next/font/google";
-import { EnTete } from "@/composants/en-tete";
-import { PiedDePage } from "@/composants/pied-de-page";
 import { urlSite } from "@/lib/url-site";
 import { textes } from "@/textes/fr";
 import "./globals.css";
@@ -33,11 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           {textes.navigation.allerAuContenu}
         </a>
-        <EnTete />
-        <main id="contenu" tabIndex={-1} className="flex-1 outline-none">
-          {children}
-        </main>
-        <PiedDePage />
+        {children}
       </body>
     </html>
   );
