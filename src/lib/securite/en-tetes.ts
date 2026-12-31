@@ -10,17 +10,23 @@ type Options = {
   dev: boolean;
   /** Vrai sur Vercel, où tout est servi en HTTPS. */
   https: boolean;
+  /** Code unique par requête, pour les pages dynamiques (connexion et administration). */
+  nonce?: string;
 };
 
 const TUILES_OSM = "https://tile.openstreetmap.org";
 
-export function construireCsp({ origineSupabase, dev, https }: Options): string {
+export function construireCsp({ origineSupabase, dev, https, nonce }: Options): string {
   const supabase = origineSupabase ? [origineSupabase] : [];
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
     // Les pages publiques sont statiques (ISR) : un nonce, unique par requête, est
     // impossible, et Next.js injecte des scripts en ligne. D'où 'unsafe-inline'.
-    "script-src": ["'self'", "'unsafe-inline'", ...(dev ? ["'unsafe-eval'"] : [])],
+    "script-src": [
+      "'self'",
+      ...(nonce ? [`'nonce-${nonce}'`, "'strict-dynamic'"] : ["'unsafe-inline'"]),
+      ...(dev ? ["'unsafe-eval'"] : []),
+    ],
     "style-src": ["'self'", "'unsafe-inline'"],
     "img-src": ["'self'", "data:", "blob:", ...supabase, TUILES_OSM],
     "media-src": ["'self'", "blob:", ...supabase],
@@ -37,9 +43,9 @@ export function construireCsp({ origineSupabase, dev, https }: Options): string 
     .join("; ");
 }
 
-export function enTetesSecurite(options: Options): { key: string; value: string }[] {
+/** En-têtes identiques pour toutes les pages. La CSP, elle, dépend de la page. */
+export function enTetesSecurite(): { key: string; value: string }[] {
   return [
-    { key: "Content-Security-Policy", value: construireCsp(options) },
     { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
     { key: "X-Content-Type-Options", value: "nosniff" },
     { key: "X-Frame-Options", value: "DENY" },

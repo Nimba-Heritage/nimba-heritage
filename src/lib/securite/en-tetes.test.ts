@@ -19,11 +19,17 @@ describe("en-têtes de sécurité", () => {
     expect(csp).toContain(`connect-src 'self' ${supabase};`);
   });
 
+  it("remplace 'unsafe-inline' par un nonce dans l'administration", () => {
+    const scripts = construireCsp({ dev: false, https: true, nonce: "abc" })
+      .split("; ")
+      .find((d) => d.startsWith("script-src"));
+    expect(scripts).toBe("script-src 'self' 'nonce-abc' 'strict-dynamic'");
+  });
+
   it("envoie tous les en-têtes prévus", () => {
-    const noms = enTetesSecurite({ dev: false, https: true }).map((e) => e.key);
+    const noms = enTetesSecurite().map((e) => e.key);
     expect(noms).toEqual(
       expect.arrayContaining([
-        "Content-Security-Policy",
         "Strict-Transport-Security",
         "X-Content-Type-Options",
         "Referrer-Policy",

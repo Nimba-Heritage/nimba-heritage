@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { enTetesSecurite } from "./src/lib/securite/en-tetes";
+import { construireCsp, enTetesSecurite } from "./src/lib/securite/en-tetes";
 
 const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL
   ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL)
@@ -27,13 +27,20 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      { source: "/(.*)", headers: enTetesSecurite() },
       {
-        source: "/(.*)",
-        headers: enTetesSecurite({
-          origineSupabase: supabase?.origin,
-          dev: process.env.NODE_ENV === "development",
-          https: process.env.VERCEL === "1",
-        }),
+        // Connexion et administration reçoivent une CSP plus stricte dans src/proxy.ts.
+        source: "/((?!admin|connexion|auth).*)",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: construireCsp({
+              origineSupabase: supabase?.origin,
+              dev: process.env.NODE_ENV === "development",
+              https: process.env.VERCEL === "1",
+            }),
+          },
+        ],
       },
     ];
   },

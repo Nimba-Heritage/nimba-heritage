@@ -31,3 +31,7 @@ docs/interne/
 .DS_Store
 *.log
 *.pem
+
+# Playwright
+test-results/
+playwright-report/
