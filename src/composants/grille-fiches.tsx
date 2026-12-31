@@ -12,7 +12,8 @@ export function GrilleFiches({ fiches, niveauTitre: Titre = "h3", premiereImmedi
           {fiche.image ? (
             <Image
               src={fiche.image.url} alt={fiche.image.alt} width={640} height={480}
-              sizes="(min-width: 64rem) 21rem, (min-width: 40rem) 50vw, 100vw"
+              // 55vw et non 100vw sur téléphone : photo un peu moins fine, mais bien plus légère en 3G.
+              sizes="(min-width: 64rem) 21rem, (min-width: 40rem) 50vw, 55vw"
               loading={premiereImmediate && i === 0 ? "eager" : "lazy"}
               className="mb-3 aspect-[4/3] w-full bg-filet object-cover"
             />
