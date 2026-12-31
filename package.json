@@ -13,7 +13,9 @@
     "test:db": "supabase test db --jobs 4",
     "db:reset": "supabase db reset",
     "test:e2e": "playwright test",
-    "env:local": "node scripts/creer-env-local.mjs"
+    "env:local": "node scripts/creer-env-local.mjs",
+    "sauvegarde": "node scripts/sauvegarde/sauvegarder.mjs",
+    "restauration": "node scripts/sauvegarde/restaurer.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
