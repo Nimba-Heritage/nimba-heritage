@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { env } from "@/lib/env";
 import { construireCsp } from "@/lib/securite/en-tetes";
 import { optionsCookies } from "@/lib/supabase/cookies";
 
@@ -8,7 +9,7 @@ import { optionsCookies } from "@/lib/supabase/cookies";
  * Confort seulement : chaque page, action et route revérifie les droits, et la base aussi.
  */
 export async function proxy(requete: NextRequest) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+  const url = env.supabaseUrl();
   const nonce = crypto.randomUUID();
   const csp = construireCsp({
     origineSupabase: new URL(url).origin,
@@ -24,7 +25,7 @@ export async function proxy(requete: NextRequest) {
   };
   let reponse = continuer();
 
-  const supabase = createServerClient(url, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
+  const supabase = createServerClient(url, env.clePublique(), {
     cookieOptions: optionsCookies,
     cookies: {
       getAll: () => requete.cookies.getAll(),

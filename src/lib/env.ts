@@ -1,7 +1,7 @@
 import "server-only";
 
 function lire(nom: string, valeur: string | undefined): string {
-  if (!valeur) throw new Error(`Variable d'environnement manquante : ${nom} (voir .env.example)`);
+  if (!valeur) throw new Error(`Variable d'environnement manquante : ${nom} (voir .env.example). En local : npm run env:local`);
   return valeur;
 }
 

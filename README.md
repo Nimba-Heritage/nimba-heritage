@@ -15,7 +15,7 @@ sites et monuments hors de Conakry, musées régionaux, patrimoine immatériel.
 ```bash
 npm ci
 npx supabase start           # base locale, migrations et exemples fictifs
-cp .env.example .env.local   # puis remplir avec les valeurs de : npx supabase status
+npm run env:local            # crée .env.local pour la base locale
 npm run dev                  # http://localhost:3000
 ```
 
@@ -36,6 +36,7 @@ npm run dev                  # http://localhost:3000
 
 | Commande | Rôle |
 |---|---|
+| `npm run env:local` | Crée `.env.local` avec les clés de la base locale |
 | `npm run dev` | Serveur de développement |
 | `npm run build` puis `npm start` | Version de production |
 | `npm run lint` | Règles de qualité du code |

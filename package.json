@@ -12,7 +12,8 @@
     "logos": "node scripts/generer-logos.mjs",
     "test:db": "supabase test db --jobs 4",
     "db:reset": "supabase db reset",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "env:local": "node scripts/creer-env-local.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
