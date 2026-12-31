@@ -34,3 +34,13 @@
 - Un administrateur ne renomme pas un autre membre.
 - Ajouter un média à une fiche publiée demande de la dépublier d'abord. Le texte, lui, se corrige
   directement.
+
+## Comportements de l'application
+
+| Comportement | Raison |
+|---|---|
+| Supprimer la double authentification d'un membre retire aussi son rôle | Une personne qui prendrait le compte ne peut pas enregistrer son téléphone et obtenir ses droits |
+| Un rôle n'est attribuable qu'à un compte dont la double authentification est active | Application de la section 3 |
+| Le jeton des liens est placé après `#`, et un bouton le valide | Ni log, ni aperçu de messagerie ne l'utilise |
+| Session dans des cookies `httpOnly` | Un script injecté ne peut pas la lire |
+| Un MP4 qui contient une piste vidéo est refusé comme audio | Application de la décision 2 |

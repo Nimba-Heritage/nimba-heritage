@@ -19,6 +19,19 @@ cp .env.example .env.local   # puis remplir avec les valeurs de : npx supabase s
 npm run dev                  # http://localhost:3000
 ```
 
+### Premier compte en local
+
+1. Dans Studio (http://127.0.0.1:54323), **Authentication > Users > Add user**, avec un mot de passe
+   d'au moins 12 caractères et « Auto Confirm User ».
+2. Dans **SQL Editor** :
+
+   ```sql
+   update public.profils set role = 'admin', nom_complet = 'Votre nom'
+   where id = (select id from auth.users where email = 'votre@adresse');
+   ```
+
+3. Connectez-vous sur http://localhost:3000/connexion et activez la double authentification.
+
 ## Scripts
 
 | Commande | Rôle |
@@ -28,6 +41,7 @@ npm run dev                  # http://localhost:3000
 | `npm run lint` | Règles de qualité du code |
 | `npm run typecheck` | Vérification des types |
 | `npm test` | Tests unitaires |
+| `npm run test:e2e` | Parcours complet dans Chrome, sur la base locale uniquement |
 | `npm run test:db` | Tests de sécurité de la base, profil par profil |
 | `npm run db:reset` | Recrée la base locale à partir des migrations |
 | `npm run logos` | Régénère les images du logo (demande le logo d'origine dans `docs/sources/`) |
@@ -43,3 +57,4 @@ npm run dev                  # http://localhost:3000
 | `supabase/migrations/` | Structure, droits et règles de la base |
 | `supabase/tests/` | Tests de sécurité de la base |
 | `docs/securite/` | Documentation de sécurité |
+| `tests/e2e/` | Parcours joués dans un navigateur |
