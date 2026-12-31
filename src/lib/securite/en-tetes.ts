@@ -43,9 +43,14 @@ export function construireCsp({ origineSupabase, dev, https, nonce }: Options): 
     .join("; ");
 }
 
-/** En-têtes identiques pour toutes les pages. La CSP, elle, dépend de la page. */
-export function enTetesSecurite(): { key: string; value: string }[] {
+/**
+ * En-têtes identiques pour toutes les pages. La CSP, elle, dépend de la page.
+ * Tant que le site est sur une adresse vercel.app, il est en essai : les moteurs de recherche ne
+ * doivent pas l'afficher. Avec un nom de domaine, la restriction disparaît au déploiement suivant.
+ */
+export function enTetesSecurite(domaine?: string): { key: string; value: string }[] {
   return [
+    ...(domaine?.endsWith(".vercel.app") ? [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] : []),
     { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
     { key: "X-Content-Type-Options", value: "nosniff" },
     { key: "X-Frame-Options", value: "DENY" },

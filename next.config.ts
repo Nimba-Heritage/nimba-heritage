@@ -33,7 +33,7 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
-      { source: "/(.*)", headers: enTetesSecurite() },
+      { source: "/(.*)", headers: enTetesSecurite(process.env.VERCEL_PROJECT_PRODUCTION_URL) },
       {
         // Connexion et administration reçoivent une CSP plus stricte dans src/proxy.ts.
         source: "/((?!admin|connexion|auth).*)",

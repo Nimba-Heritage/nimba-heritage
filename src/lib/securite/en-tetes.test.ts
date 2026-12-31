@@ -26,6 +26,12 @@ describe("en-têtes de sécurité", () => {
     expect(scripts).toBe("script-src 'self' 'nonce-abc' 'strict-dynamic'");
   });
 
+  it("cache le site aux moteurs de recherche pendant les essais seulement", () => {
+    const indexation = (domaine?: string) => enTetesSecurite(domaine).find((e) => e.key === "X-Robots-Tag")?.value;
+    expect(indexation("nimba-heritage.vercel.app")).toBe("noindex, nofollow");
+    expect(indexation("exemple.org")).toBeUndefined();
+  });
+
   it("envoie tous les en-têtes prévus", () => {
     const noms = enTetesSecurite().map((e) => e.key);
     expect(noms).toEqual(
