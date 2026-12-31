@@ -3,7 +3,9 @@ import Link from "next/link";
 import { textes } from "@/textes/fr";
 
 const liens = [
-  { href: "/", libelle: textes.navigation.accueil },
+  { href: "/catalogue", libelle: textes.navigation.catalogue },
+  { href: "/lieux", libelle: textes.navigation.lieux },
+  { href: "/education", libelle: textes.navigation.education },
   { href: "/a-propos", libelle: textes.navigation.aPropos },
 ] as const;
 
@@ -18,7 +20,7 @@ export function EnTete() {
           {textes.site.nom}
         </Link>
         <nav aria-label={textes.navigation.principale}>
-          <ul className="flex flex-wrap gap-x-6">
+          <ul className="flex flex-wrap gap-x-5">
             {liens.map(({ href, libelle }) => (
               <li key={href}>
                 <Link href={href} className="inline-block py-2 underline-offset-4 hover:underline">

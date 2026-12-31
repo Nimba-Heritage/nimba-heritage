@@ -1,5 +1,9 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
+import { textes } from "@/textes/fr";
+import { ImageZoom } from "./image-zoom";
+
+const t = textes.fiche;
 
 export type FicheAffichee = {
   titre: string;
@@ -25,10 +29,10 @@ export function FichePatrimoine({ fiche, apercu = false }: { fiche: FicheAffiche
   const images = fiche.medias.filter((m) => m.type === "image");
   const sons = fiche.medias.filter((m) => m.type === "audio");
   const reperes = [
-    ["Époque", fiche.epoque],
-    ["Origine", fiche.origine],
-    ["Région", fiche.region],
-    ["Lieu", fiche.lieu],
+    [t.epoque, fiche.epoque],
+    [t.origine, fiche.origine],
+    [t.region, fiche.region],
+    [t.lieu, fiche.lieu],
   ].filter(([, valeur]) => valeur);
 
   return (
@@ -40,13 +44,13 @@ export function FichePatrimoine({ fiche, apercu = false }: { fiche: FicheAffiche
         <div className="mt-8 grid gap-6 sm:grid-cols-2">
           {images.map((image, i) => (
             <figure key={image.id} className={i === 0 ? "sm:col-span-2" : undefined}>
-              <a href={image.url}>
+              <ImageZoom url={image.url} alt={image.alt}>
                 <Image
                   src={image.url} alt={image.alt} width={1200} height={900} unoptimized={apercu}
                   sizes={i === 0 ? "(min-width: 68rem) 65rem, 100vw" : "(min-width: 40rem) 50vw, 100vw"}
-                  preload={i === 0} className="max-h-[80vh] w-full bg-surface object-contain"
+                  preload={i === 0} className="aspect-[4/3] w-full bg-surface object-contain"
                 />
-              </a>
+              </ImageZoom>
               {image.legende ? <figcaption className="mt-2 text-base text-discret">{image.legende}</figcaption> : null}
             </figure>
           ))}
@@ -67,14 +71,14 @@ export function FichePatrimoine({ fiche, apercu = false }: { fiche: FicheAffiche
       {fiche.description ? <Paragraphes texte={fiche.description} /> : null}
       {fiche.contexte ? (
         <section className="mt-10">
-          <h2 className="text-2xl font-bold">Contexte historique</h2>
+          <h2 className="text-2xl font-bold">{t.contexte}</h2>
           <Paragraphes texte={fiche.contexte} />
         </section>
       ) : null}
 
       {sons.length > 0 ? (
         <section className="mt-10">
-          <h2 className="text-2xl font-bold">Écouter</h2>
+          <h2 className="text-2xl font-bold">{t.ecouter}</h2>
           {sons.map((son) => (
             <figure key={son.id} className="mt-4">
               <figcaption className="mb-2">{son.legende}</figcaption>
@@ -85,13 +89,13 @@ export function FichePatrimoine({ fiche, apercu = false }: { fiche: FicheAffiche
       ) : null}
 
       <section className="mt-10">
-        <h2 className="text-2xl font-bold">Sources</h2>
-        <Paragraphes texte={fiche.source ?? "Aucune source indiquée : cette fiche ne peut pas être publiée."} />
+        <h2 className="text-2xl font-bold">{t.sources}</h2>
+        <Paragraphes texte={fiche.source ?? t.sansSource} />
       </section>
 
       {fiche.credits.length > 0 ? (
         <section className="mt-10">
-          <h2 className="text-2xl font-bold">Crédits</h2>
+          <h2 className="text-2xl font-bold">{t.credits}</h2>
           <ul className="mt-3">
             {fiche.credits.map((c) => <li key={`${c.nom}-${c.role}`}>{c.nom}, {c.role}</li>)}
           </ul>
@@ -99,7 +103,7 @@ export function FichePatrimoine({ fiche, apercu = false }: { fiche: FicheAffiche
       ) : null}
       {fiche.publieeLe ? (
         <p className="mt-8 text-base text-discret">
-          Publiée le{" "}
+          {t.publieeLe}{" "}
           <time dateTime={fiche.publieeLe}>
             {new Date(fiche.publieeLe).toLocaleDateString("fr-FR", { dateStyle: "long", timeZone: "Africa/Conakry" })}
           </time>

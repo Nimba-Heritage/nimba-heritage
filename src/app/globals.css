@@ -59,3 +59,11 @@
     var(--color-vert) 66.66%
   );
 }
+
+/* Repère de la carte, à la place des images par défaut de Leaflet. */
+.repere-carte {
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--color-foret);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+}

@@ -1,4 +1,4 @@
-import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { expect, test, type APIRequestContext, type BrowserContext, type Page } from "@playwright/test";
 import sharp from "sharp";
 import * as fichiers from "../fichiers";
 import { activer2fa, admin, sql } from "./outils";
@@ -17,6 +17,7 @@ let pageAdmin: Page;
 let page: Page;
 let lien: string;
 let fiche: string;
+let slug: string;
 const violationsCsp: string[] = [];
 
 test.beforeAll(async ({ browser }) => {
@@ -216,12 +217,45 @@ test("l'administrateur publie : fichiers en ligne, sans GPS, cache de 10 minutes
     where j.action = 'publication' and j.cible_id = '${fiche}'`)).toBe("Admin Test");
 });
 
+/** Pages où une fiche publiée doit apparaître, et dont elle doit disparaître. */
+async function pagesAvecLaFiche(request: APIRequestContext) {
+  const presentes: string[] = [];
+  for (const adresse of ["/", `/catalogue?q=${suffixe}`, "/sitemap.xml"]) {
+    const html = await (await request.get(adresse)).text();
+    if (html.includes(`/patrimoine/${slug}`)) presentes.push(adresse.split("?")[0]!);
+  }
+  return presentes;
+}
+
+test("la fiche publiée est visible partout, sans session", async ({ request, page: visiteur }) => {
+  slug = sql(`select slug from public.oeuvres where id = '${fiche}'`);
+  expect(await pagesAvecLaFiche(request)).toEqual(["/", "/catalogue", "/sitemap.xml"]);
+
+  await visiteur.goto(`/patrimoine/${slug}`);
+  await expect(visiteur.getByRole("heading", { level: 1, name: titre })).toBeVisible();
+  await expect(visiteur.getByText("[EXEMPLE] Source fictive")).toBeVisible();
+  await expect(visiteur.getByText("Contributeur Test")).toBeVisible();
+  const photo = visiteur.getByRole("img", { name: "Exemple de photo" });
+  await expect.poll(() => photo.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+
+  await visiteur.getByRole("link", { name: /Agrandir l’image/ }).click();
+  const zoom = visiteur.getByRole("dialog");
+  await expect(zoom.getByRole("img")).toBeVisible();
+  await zoom.getByRole("button", { name: "Taille réelle" }).click();
+  await expect.poll(() => zoom.getByRole("img").evaluate((i: HTMLImageElement) => i.clientWidth)).toBe(2000);
+  await visiteur.keyboard.press("Escape");
+  await expect(zoom).toBeHidden();
+});
+
 test("le contributeur dépublie : les fichiers disparaissent", async ({ request }) => {
   await page.goto(`/admin/fiches/${fiche}`);
   await page.getByRole("button", { name: "Dépublier" }).click();
   await expect(page.getByText("La fiche est complète.")).toBeVisible();
   expect(cheminsPublics()).toHaveLength(0);
   for (const chemin of enLigne) expect((await request.get(urlPublique(chemin))).status()).toBeGreaterThanOrEqual(400);
+  // Dès la première requête : le cache ne doit pas servir une dernière fois l'ancienne page.
+  expect((await request.get(`/patrimoine/${slug}`)).status()).toBe(404);
+  expect(await pagesAvecLaFiche(request)).toEqual([]);
 });
 
 test("un fichier resté en ligne alerte l'administrateur, qui le supprime", async () => {
@@ -266,6 +300,28 @@ test("l'administrateur crée un musée et publie un contenu éducatif", async ()
   await pageAdmin.getByRole("button", { name: "Enregistrer" }).click();
   await pageAdmin.getByRole("button", { name: "Publier" }).click();
   await expect(pageAdmin.getByRole("button", { name: "Dépublier" })).toBeVisible();
+});
+
+test("la carte ne se charge qu'à la demande et mène au musée", async ({ page: visiteur }) => {
+  const tuiles: string[] = [];
+  await visiteur.route("https://tile.openstreetmap.org/**", (route) => {
+    tuiles.push(route.request().url());
+    return route.fulfill({ status: 200, contentType: "image/png", body: Buffer.from("") });
+  });
+  visiteur.on("console", (m) => { if (/content security policy/i.test(m.text())) violationsCsp.push(m.text()); });
+  await visiteur.goto("/lieux");
+  await expect(visiteur.getByRole("link", { name: `[EXEMPLE] Musée ${suffixe}` })).toBeVisible();
+  expect(tuiles).toEqual([]);
+  await visiteur.getByRole("button", { name: "Afficher la carte" }).click();
+  await expect(visiteur.getByRole("region", { name: "Carte des musées et des sites" })).toBeVisible();
+  await expect.poll(() => tuiles.length).toBeGreaterThan(0);
+  await visiteur.getByRole("button", { name: `[EXEMPLE] Musée ${suffixe}` }).press("Enter");
+  await visiteur.locator(".leaflet-popup").getByRole("link", { name: `[EXEMPLE] Musée ${suffixe}` }).click();
+  await expect(visiteur.getByRole("heading", { level: 1, name: `[EXEMPLE] Musée ${suffixe}` })).toBeVisible();
+
+  await visiteur.goto("/education");
+  await visiteur.getByRole("link", { name: `[EXEMPLE] Leçon ${suffixe}` }).click();
+  await expect(visiteur.getByRole("heading", { level: 1, name: `[EXEMPLE] Leçon ${suffixe}` })).toBeVisible();
 });
 
 test("supprimer la 2FA retire aussi le rôle, avec effet immédiat", async () => {
