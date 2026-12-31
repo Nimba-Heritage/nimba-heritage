@@ -1,0 +1,48 @@
+{
+  "name": "nimba-heritage",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "logos": "node scripts/generer-logos.mjs",
+    "test:db": "supabase test db --jobs 4",
+    "db:reset": "supabase db reset",
+    "test:e2e": "playwright test",
+    "env:local": "node scripts/creer-env-local.mjs",
+    "sauvegarde": "node scripts/sauvegarde/sauvegarder.mjs",
+    "restauration": "node scripts/sauvegarde/restaurer.mjs"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
+    "leaflet": "^1.9.4",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/leaflet": "^1.9.23",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "supabase": "^3.8.0",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

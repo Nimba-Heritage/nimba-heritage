@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qualite:
+    name: Qualité du code
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # Actions fixées par empreinte : une version modifiée après coup ne s'exécute pas ici.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+
+  base-et-parcours:
+    name: Sécurité de la base et parcours complet
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Démarrer la base locale
+        # Sortie masquée : elle contient des clés, même si elles ne servent qu'en local.
+        run: npx supabase start --exclude studio,postgres-meta,mailpit,imgproxy > /dev/null
+      - run: npm run db:reset
+      - run: npm run test:db
+      # Playwright compile le site (npm run build), le démarre, puis joue les parcours dans Chrome.
+      - run: npm run test:e2e

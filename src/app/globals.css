@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+/* Couleurs mesurées dans le logo, accents du drapeau guinéen. */
+@theme {
+  --color-fond: #fafbf6;
+  --color-surface: #ffffff;
+  --color-encre: #16241b;
+  --color-discret: #4c5c51;
+  --color-filet: #d9ded2;
+  --color-foret: #07451e;
+  --color-foret-vif: #1e5f19;
+  --color-rouge: #ce1126;
+  --color-jaune: #fcd116;
+  --color-vert: #009460;
+  --font-sans: var(--police), system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    background: var(--color-fond);
+    color: var(--color-encre);
+  }
+
+  h1,
+  h2,
+  h3 {
+    color: var(--color-foret);
+    text-wrap: balance;
+  }
+
+  /* Focus toujours visible pour la navigation au clavier. */
+  :focus-visible {
+    outline: 3px solid var(--color-foret);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+@utility conteneur {
+  width: 100%;
+  max-width: 68rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+/* Filet aux couleurs du drapeau : seul élément décoratif du site. */
+@utility filet-drapeau {
+  height: 4px;
+  background: linear-gradient(
+    to right,
+    var(--color-rouge) 0 33.33%,
+    var(--color-jaune) 33.33% 66.66%,
+    var(--color-vert) 66.66%
+  );
+}
+
+/* Repère de la carte, à la place des images par défaut de Leaflet. */
+.repere-carte {
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--color-foret);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+}

@@ -1,0 +1,53 @@
+name: Sauvegarde
+
+# Jamais sur une pull request : ce workflow utilise des secrets.
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sauvegarde
+
+jobs:
+  sauvegarder:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: sauvegarde
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - name: Installer age et rclone
+        # Versions officielles contrôlées par empreinte. Celle d'age dans Ubuntu est trop ancienne
+        # pour les clés actuelles.
+        run: |
+          curl -fsSLo age.tar.gz https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-linux-amd64.tar.gz
+          curl -fsSLo rclone.zip https://downloads.rclone.org/v1.76.1/rclone-v1.76.1-linux-amd64.zip
+          sha256sum --check --quiet <<'FIN'
+          63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd  age.tar.gz
+          76e009a1d5d9325eeec3f9e0f6140c48f7b06a8cc66cec4d8ce8f1024ffa6c31  rclone.zip
+          FIN
+          mkdir "$RUNNER_TEMP/outils"
+          tar -xzf age.tar.gz -C "$RUNNER_TEMP/outils" --strip-components=1
+          unzip -qj rclone.zip '*/rclone' -d "$RUNNER_TEMP/outils"
+          echo "$RUNNER_TEMP/outils" >> "$GITHUB_PATH"
+      - name: Exporter, chiffrer, envoyer
+        # Les journaux sont publics : le script n'affiche que des étapes et des totaux.
+        run: npm run --silent sauvegarde
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          AGE_RECIPIENTS: ${{ secrets.AGE_RECIPIENTS }}
+          # rclone lit RCLONE_CONFIG comme un chemin de fichier, d'où un autre nom ici.
+          CONFIGURATION_RCLONE: ${{ secrets.RCLONE_CONFIG }}
+          DESTINATION: ${{ secrets.RCLONE_DESTINATION }}

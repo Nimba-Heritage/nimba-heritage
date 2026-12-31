@@ -24,7 +24,14 @@ supabase/.temp/
 # Documents sources : gardés sur l'ordinateur, le dépôt est public
 docs/sources/
 
+# Notes de travail internes, non publiées
+docs/interne/
+
 # Divers
 .DS_Store
 *.log
 *.pem
+
+# Playwright
+test-results/
+playwright-report/
