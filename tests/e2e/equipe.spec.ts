@@ -167,6 +167,22 @@ test("les fichiers interdits sont refusés et la quarantaine est vidée", async 
   expect(sql("select count(*) from storage.objects where bucket_id = 'quarantaine'")).toBe("0");
 });
 
+test("la purge planifiée n'efface que les envois abandonnés depuis 24 heures", async ({ request }) => {
+  const quarantaine = admin().storage.from("quarantaine");
+  const dossier = "a0000000-0000-4000-8000-000000000009";
+  for (const nom of ["ancien", "recent"]) {
+    const { error } = await quarantaine.upload(`${dossier}/${nom}`, fichiers.m4a, { contentType: "audio/mp4" });
+    if (error) throw error;
+  }
+  sql(`update storage.objects set created_at = now() - interval '25 hours' where name = '${dossier}/ancien'`);
+  const adresse = "/api/cron/purge-quarantaine";
+  expect((await request.get(adresse)).status()).toBe(401);
+  const reponse = await request.get(adresse, { headers: { Authorization: `Bearer ${process.env.CRON_SECRET}` } });
+  expect(await reponse.json()).toEqual({ supprimes: 1 });
+  expect((await quarantaine.list(dossier)).data?.map((f) => f.name)).toEqual(["recent"]);
+  await quarantaine.remove([`${dossier}/recent`]);
+});
+
 test("le contributeur complète la fiche mais ne peut pas la publier", async () => {
   await page.goto(`/admin/fiches/${fiche}`);
   await page.getByLabel("Sources").fill("[EXEMPLE] Source fictive");

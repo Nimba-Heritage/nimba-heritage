@@ -10,6 +10,7 @@ export const environnement = {
   NEXT_PUBLIC_SUPABASE_URL: cle("API_URL"),
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: cle("PUBLISHABLE_KEY"),
   SUPABASE_SECRET_KEY: cle("SECRET_KEY"),
+  CRON_SECRET: "secret-de-test-local",
 };
 if (!environnement.NEXT_PUBLIC_SUPABASE_URL.startsWith("http://127.0.0.1")) {
   throw new Error("Ces tests ne s'exécutent que sur la base locale : lancez `npx supabase start`.");

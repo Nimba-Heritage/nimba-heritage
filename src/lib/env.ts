@@ -11,4 +11,5 @@ export const env = {
   clePublique: () =>
     lire("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY),
   cleSecrete: () => lire("SUPABASE_SECRET_KEY", process.env.SUPABASE_SECRET_KEY),
+  secretCron: () => lire("CRON_SECRET", process.env.CRON_SECRET),
 };
